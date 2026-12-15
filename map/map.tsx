@@ -37,6 +37,9 @@ function App({ configRaw }: { configRaw: unknown }) {
       <TileLayer
         attribution={`&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors | v${plugConfig.version}`}
         url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+        // SilverBullet pages use a "no-referrer" policy, which widget iframes inherit.
+        // OSM blocks tile requests without a Referer, so opt the tiles back in.
+        referrerPolicy="strict-origin-when-cross-origin"
       />
       {config?.markers?.map((marker, i) => <Marker key={i} {...marker} />)}
       {config?.polylines?.map((line, i) => (
