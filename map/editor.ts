@@ -63,6 +63,9 @@ const features = L.featureGroup().addTo(map);
 map.pm.setGlobalOptions({
   layerGroup: features,
   continueDrawing: false,
+  // Geoman doesn't fire pm:remove when it drops a line that ran out of points,
+  // so the line would stay in the file
+  removeLayerBelowMinVertexCount: false,
   markerStyle: { icon: createIcon({}) },
   pathOptions: { color: DEFAULT_LINE_COLOR },
 });
@@ -107,8 +110,6 @@ function track(feature: Feature) {
 
   const onEdit = () => {
     if (!current) return;
-    // Geoman removes the line when too few points are left
-    if (layer instanceof L.Polyline && layer.getLatLngs().length < 2) return;
     writeGeometry(current, node, layer);
     map.closePopup();
     changed();
