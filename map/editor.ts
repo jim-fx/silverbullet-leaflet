@@ -3,12 +3,12 @@ import "@geoman-io/leaflet-geoman-free/dist/leaflet-geoman.css";
 import "./editor.css";
 import L from "leaflet";
 import "@geoman-io/leaflet-geoman-free";
-import DOMPurify from "dompurify";
 import type { YAMLMap } from "yaml";
 import { MapDocument } from "./document.ts";
 import {
   createIcon,
   DEFAULT_LINE_COLOR,
+  sanitizeDescription,
   TILE_ATTRIBUTION,
   TILE_REFERRER_POLICY,
   TILE_URL,
@@ -196,9 +196,7 @@ function createView({ node, values }: Feature, onEdit: () => void) {
   }
   if (values.description) {
     const description = document.createElement("div");
-    // This iframe has access to SilverBullet syscalls, so never run scripts
-    // that come from a map file
-    description.innerHTML = DOMPurify.sanitize(values.description);
+    description.innerHTML = sanitizeDescription(values.description);
     el.append(description);
   }
   if (node && canEdit()) {
@@ -372,4 +370,10 @@ sb.addEventListener("focus", () => window.focus());
 sb.syscall("system.getMode").then((mode) => {
   spaceWritable = mode === "rw";
   updateControls();
-}).catch((e) => console.error("Couldn't determine the space mode", e));
+}).catch((e) =>
+  sb.syscall(
+    "editor.flashNotification",
+    `Map editing is disabled, couldn't check for write access: ${e.message}`,
+    "error",
+  )
+);

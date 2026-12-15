@@ -7,9 +7,8 @@ import {
   type YAMLMap,
   YAMLSeq,
 } from "yaml";
+import { EMPTY_MAP } from "./empty_map.ts";
 import { type MapData, MapDataSchema } from "./schemas.ts";
-
-const EMPTY_MAP = "lat: 20\nlng: 0\nzoom: 2\n";
 
 type Point = [number, number];
 type ListKey = "markers" | "polylines";

@@ -37,8 +37,7 @@ syntax.define {
   end,
   -- Plain HTML can't run the map, so link to it instead
   renderHtml = function(body)
-    local path = body:match("^[^|]*")
-    return dom.a { class = "wiki-link", href = "/" .. path, ["data-ref"] = path, path }
+    return markdown.markdownToHtml("[[" .. body .. "]]")
   end
 }
 ```

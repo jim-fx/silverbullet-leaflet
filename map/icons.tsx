@@ -1,6 +1,6 @@
 import { Marker as LeafletMarker, Popup } from "react-leaflet";
 import { MarkerData } from "./schemas.ts";
-import { createIcon } from "./shared.ts";
+import { createIcon, sanitizeDescription } from "./shared.ts";
 import React from "react";
 
 export const Marker = (
@@ -15,7 +15,11 @@ export const Marker = (
       <Popup>
         {title && <h4>{title}</h4>}
         {description && (
-          <div dangerouslySetInnerHTML={{ __html: description }} />
+          <div
+            dangerouslySetInnerHTML={{
+              __html: sanitizeDescription(description),
+            }}
+          />
         )}
       </Popup>
     )}

@@ -13,6 +13,7 @@ import type {
   CodeWidgetContent,
   DocumentEditorContent,
 } from "@silverbulletmd/silverbullet/type/client";
+import { EMPTY_MAP } from "./map/empty_map.ts";
 
 async function buildMap(data: unknown): Promise<CodeWidgetContent> {
   const mapJs = await asset.readAsset("leaflet", "assets/map.js");
@@ -124,7 +125,6 @@ export async function newMap() {
     await sbEditor.flashNotification(`${path} already exists`, "error");
     return;
   }
-  const content = "lat: 20\nlng: 0\nzoom: 2\n";
-  await space.writeDocument(path, new TextEncoder().encode(content));
+  await space.writeDocument(path, new TextEncoder().encode(EMPTY_MAP));
   await sbEditor.navigate(path);
 }

@@ -1,4 +1,5 @@
 import "./icons.css";
+import DOMPurify from "dompurify";
 import L, { DivIcon, Icon } from "leaflet";
 import markerContent from "leaflet/dist/images/marker-icon.png";
 import markerShadow from "leaflet/dist/images/marker-shadow.png";
@@ -38,4 +39,13 @@ export function createIcon(
     iconAnchor: [12, 41],
     popupAnchor: [1, -34],
   });
+}
+
+/**
+ * Descriptions are HTML from files in the space. Maps run in iframes that have
+ * access to SilverBullet, so never run scripts that are part of them.
+ */
+export function sanitizeDescription(html: string): string {
+  // Without a target, links would replace the map inside of its iframe
+  return DOMPurify.sanitize(html, { ADD_ATTR: ["target"] });
 }
