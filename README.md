@@ -53,6 +53,12 @@ ${leaflet.render({
 })}
 ```
 
+### Fullscreen editor
+
+Maps can also be stored in their own `.leaflet` file, which uses the same YAML as the code block. Run `Leaflet: New Map` to create one, or open an existing file from the document picker. Markers and polylines can be added, moved, edited and deleted with the toolbar, changes are saved automatically. Comments in the file are kept.
+
+The editor lives in `leaflet.editor.js`, which is only loaded when a `.leaflet` file is opened.
+
 ## Build
 
 ```bash
@@ -68,10 +74,10 @@ Or to watch for changes and rebuild automatically
 pnpm watch
 ```
 
-Then, copy the resulting `.plug.js` file into the `Library` folder of your space. Or build and copy in one command:
+Then, copy the resulting `leaflet.plug.js` and `leaflet.editor.js` files into the `Library` folder of your space. Or build and copy in one command:
 
 ```shell
-pnpm build && cp leaflet.plug.js /my/space/Library/
+pnpm build && cp leaflet.plug.js leaflet.editor.js /my/space/Library/
 ```
 
 SilverBullet will automatically sync and load the new version of the plug, just watch the logs (browser and server) to see when this happens.
@@ -85,4 +91,4 @@ Run the `Library: Install` command and enter the URI of `PLUG.md` in this repo:
 ghr:jim-fx/silverbullet-leaflet/PLUG.md
 ```
 
-Alternatively, copy `leaflet.plug.js` into the `Library` folder of your space and run `Plugs: Reload`.
+Alternatively, copy `leaflet.plug.js` and `leaflet.editor.js` into the `Library` folder of your space and run `Plugs: Reload`.

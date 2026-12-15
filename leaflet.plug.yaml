@@ -9,3 +9,11 @@ functions:
   render:
     path: ./leaflet.ts:render
     syscall: leaflet.render
+  editor:
+    path: ./leaflet.ts:editor
+    editor: leaflet
+  newMap:
+    path: ./leaflet.ts:newMap
+    command:
+      name: "Leaflet: New Map"
+      requireMode: rw

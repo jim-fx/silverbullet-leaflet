@@ -1,6 +1,9 @@
-import { asset } from "@silverbulletmd/silverbullet/syscalls";
+import { asset, editor as sbEditor, space } from "@silverbulletmd/silverbullet/syscalls";
 import { syscall } from "@silverbulletmd/silverbullet/syscall";
-import type { CodeWidgetContent } from "@silverbulletmd/silverbullet/type/client";
+import type {
+  CodeWidgetContent,
+  DocumentEditorContent,
+} from "@silverbulletmd/silverbullet/type/client";
 
 async function buildMap(data: unknown): Promise<CodeWidgetContent> {
   const mapJs = await asset.readAsset("leaflet", "assets/map.js");
@@ -36,4 +39,62 @@ export async function render(config: Record<string, unknown>) {
     display: "block",
     ...(await buildMap(data)),
   };
+}
+
+const EDITOR_FILE = "leaflet.editor.js";
+
+/**
+ * The editor bundle is only read once a `.leaflet` file is opened, see
+ * map/build.js for why it's not a plug asset.
+ */
+async function readEditorBundle(): Promise<string | undefined> {
+  const file = (await space.listFiles()).find(({ name }) =>
+    name.startsWith("Library/") && name.endsWith(`/${EDITOR_FILE}`)
+  );
+  if (!file) return;
+  return new TextDecoder().decode(await space.readFile(file.name));
+}
+
+/** Document editor for `.leaflet` files, see map/editor.ts */
+export async function editor(): Promise<DocumentEditorContent> {
+  const js = await readEditorBundle();
+  if (!js) {
+    return {
+      html: `<p style="padding: 2rem; font-family: system-ui; background: white">
+        <code>${EDITOR_FILE}</code> is missing. Update the Leaflet library, or
+        copy the file into the <code>Library</code> folder next to
+        <code>leaflet.plug.js</code>.
+      </p>`,
+    };
+  }
+  return {
+    html: `<!DOCTYPE html>
+      <html>
+        <head><meta charset="utf-8"></head>
+        <body>
+          <div id="app">
+            <div id="map" style="height: 100%"></div>
+            <div id="error" hidden>
+              <h3>This map can't be displayed</h3>
+              <p>The file is left untouched until this is fixed:</p>
+              <pre></pre>
+            </div>
+          </div>
+          <script>${js}</script>
+        </body>
+      </html>`,
+  };
+}
+
+export async function newMap() {
+  const input = (await sbEditor.prompt("Name of the new map:"))?.trim();
+  if (!input) return;
+  const path = input.endsWith(".leaflet") ? input : `${input}.leaflet`;
+  if (await space.fileExists(path)) {
+    await sbEditor.flashNotification(`${path} already exists`, "error");
+    return;
+  }
+  const content = "lat: 20\nlng: 0\nzoom: 2\n";
+  await space.writeDocument(path, new TextEncoder().encode(content));
+  await sbEditor.navigate(path);
 }

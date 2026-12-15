@@ -1,4 +1,5 @@
-import z from "zod";
+// The namespace import keeps the translations out of the bundle
+import * as z from "zod";
 
 const CSSColorSchema = z.string().refine(
   (val) => {

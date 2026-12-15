@@ -5,7 +5,12 @@ import ReactDOM from "react-dom/client";
 import { Marker } from "./icons.tsx";
 import { MapData, MapDataSchema } from "./schemas.ts";
 import { ZodError } from "zod";
-import plugConfig from "virtual:config";
+import {
+  DEFAULT_LINE_COLOR,
+  TILE_ATTRIBUTION,
+  TILE_REFERRER_POLICY,
+  TILE_URL,
+} from "./shared.ts";
 import React from "react";
 
 const configRaw = JSON.parse(
@@ -35,17 +40,15 @@ function App({ configRaw }: { configRaw: unknown }) {
   return (
     <MapContainer center={position} zoom={config.zoom} scrollWheelZoom={false}>
       <TileLayer
-        attribution={`&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors | v${plugConfig.version}`}
-        url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-        // SilverBullet pages use a "no-referrer" policy, which widget iframes inherit.
-        // OSM blocks tile requests without a Referer, so opt the tiles back in.
-        referrerPolicy="strict-origin-when-cross-origin"
+        attribution={TILE_ATTRIBUTION}
+        url={TILE_URL}
+        referrerPolicy={TILE_REFERRER_POLICY}
       />
       {config?.markers?.map((marker, i) => <Marker key={i} {...marker} />)}
       {config?.polylines?.map((line, i) => (
         <Polyline
           key={i}
-          color={line.color ?? "black"}
+          color={line.color ?? DEFAULT_LINE_COLOR}
           positions={line.points}
         />
       ))}
