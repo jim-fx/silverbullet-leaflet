@@ -1,7 +1,7 @@
 import { Marker as LeafletMarker, Popup } from "react-leaflet";
 import markerContent from "leaflet/dist/images/marker-icon.png";
 import markerShadow from "leaflet/dist/images/marker-shadow.png";
-import { MarkerData } from "./types.ts";
+import { MarkerData } from "./schemas.ts";
 import React from "react";
 import L, { DivIcon } from "leaflet";
 
