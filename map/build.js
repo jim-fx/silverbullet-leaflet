@@ -24,17 +24,42 @@ const configPlugin = {
   },
 };
 
-build({
-  entryPoints: ["map.tsx"],
+const options = {
   bundle: true,
   minify: true,
-  outfile: "../assets/map.js",
   loader: {
     ".png": "dataurl",
   },
   format: "iife",
   plugins: [configPlugin],
-}).then(() => {
+};
+
+/**
+ * The fullscreen editor (including Geoman) is a separate file next to the plug
+ * instead of an asset, as assets are part of the plug that every client loads
+ * on startup. The CSS is inlined to keep it a single file.
+ */
+async function buildEditor() {
+  const { outputFiles } = await build({
+    ...options,
+    entryPoints: ["editor.ts"],
+    outdir: "out",
+    write: false,
+  });
+  const output = (ext) => outputFiles.find((f) => f.path.endsWith(ext)).text;
+  const css = JSON.stringify(output(".css"));
+  fs.writeFileSync(
+    "../leaflet.editor.js",
+    `{const s=document.createElement("style");s.textContent=${css};document.head.append(s)}\n${
+      output(".js")
+    }`,
+  );
+}
+
+Promise.all([
+  build({ ...options, entryPoints: ["map.tsx"], outfile: "../assets/map.js" }),
+  buildEditor(),
+]).then(() => {
   console.log("✅ Build complete");
 }).catch((error) => {
   console.error("❌ Build failed:", error);

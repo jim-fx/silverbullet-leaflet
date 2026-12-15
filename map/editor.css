@@ -1,0 +1,67 @@
+html,
+body,
+#app,
+#map {
+  height: 100%;
+  margin: 0;
+}
+
+#app {
+  font-family: system-ui, sans-serif;
+}
+
+#error {
+  box-sizing: border-box;
+  height: 100%;
+  overflow: auto;
+  padding: 2rem;
+  color: #222;
+  background: #fff;
+}
+
+html[data-theme="dark"] #error {
+  color: #ddd;
+  background: #111;
+}
+
+#error pre {
+  white-space: pre-wrap;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+.save-view {
+  font-size: 18px;
+}
+
+.feature-view h4 {
+  margin: 0 0 0.5em;
+}
+
+.feature-view button {
+  margin-top: 0.75em;
+}
+
+.feature-form {
+  display: grid;
+  gap: 0.5em;
+  width: 220px;
+}
+
+.feature-form label {
+  display: grid;
+  gap: 0.2em;
+}
+
+.feature-form input,
+.feature-form textarea {
+  box-sizing: border-box;
+  width: 100%;
+  font: inherit;
+}
+
+.feature-form :invalid {
+  outline: 2px solid #c33;
+}

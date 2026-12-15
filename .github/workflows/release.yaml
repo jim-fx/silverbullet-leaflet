@@ -62,4 +62,5 @@ jobs:
             CHANGELOG.md
             PLUG.md
             leaflet.plug.js
+            leaflet.editor.js
             leaflet.plug.yaml
