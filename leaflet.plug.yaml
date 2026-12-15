@@ -6,3 +6,6 @@ functions:
   leafletWidget:
     path: ./leaflet.ts:widget
     codeWidget: leaflet
+  render:
+    path: ./leaflet.ts:render
+    syscall: leaflet.render
