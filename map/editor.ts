@@ -1,12 +1,11 @@
 import "leaflet/dist/leaflet.css";
 import "@geoman-io/leaflet-geoman-free/dist/leaflet-geoman.css";
-import "./icons.css";
 import "./editor.css";
 import L from "leaflet";
 import "@geoman-io/leaflet-geoman-free";
 import DOMPurify from "dompurify";
 import type { YAMLMap } from "yaml";
-import { MapDocument, type Point } from "./document.ts";
+import { MapDocument } from "./document.ts";
 import {
   createIcon,
   DEFAULT_LINE_COLOR,
@@ -74,7 +73,19 @@ function changed() {
   sb.sendMessage("file-changed");
 }
 
-// --- Features ---------------------------------------------------------------
+function writeGeometry(
+  doc: MapDocument,
+  node: YAMLMap,
+  layer: Feature["layer"],
+) {
+  if (layer instanceof L.Marker) {
+    const { lat, lng } = layer.getLatLng().wrap();
+    doc.setPosition(node, lat, lng);
+  } else {
+    const points = layer.getLatLngs() as L.LatLng[];
+    doc.setPoints(node, points.map((p) => [p.lat, p.lng]));
+  }
+}
 
 function applyStyle({ layer, values }: Feature) {
   if (layer instanceof L.Marker) {
@@ -96,17 +107,9 @@ function track(feature: Feature) {
 
   const onEdit = () => {
     if (!current) return;
-    if (layer instanceof L.Marker) {
-      const { lat, lng } = layer.getLatLng().wrap();
-      current.setPosition(node, lat, lng);
-    } else {
-      const points = (layer.getLatLngs() as L.LatLng[]).map(
-        (p): Point => [p.lat, p.lng],
-      );
-      // Geoman removes the layer when too few points are left
-      if (points.length < 2) return;
-      current.setPoints(node, points);
-    }
+    // Geoman removes the line when too few points are left
+    if (layer instanceof L.Polyline && layer.getLatLngs().length < 2) return;
+    writeGeometry(current, node, layer);
     map.closePopup();
     changed();
   };
@@ -151,27 +154,20 @@ map.on("pm:create", ({ layer }) => {
   let feature: Feature;
   if (layer instanceof L.Marker) {
     const node = current.add("markers", {});
-    const { lat, lng } = layer.getLatLng().wrap();
-    current.setPosition(node, lat, lng);
+    writeGeometry(current, node, layer);
     feature = { key: "markers", layer, node, values: {} };
   } else if (layer instanceof L.Polyline) {
     const name = "New line";
     const node = current.add("polylines", { name });
-    current.setPoints(
-      node,
-      (layer.getLatLngs() as L.LatLng[]).map((p): Point => [p.lat, p.lng]),
-    );
+    writeGeometry(current, node, layer);
     feature = { key: "polylines", layer, node, values: { name } };
   } else {
     return;
   }
-  applyStyle(feature);
   track(feature);
   changed();
   openPopup(feature, undefined, true);
 });
-
-// --- Popups -----------------------------------------------------------------
 
 function openPopup(feature: Feature, at?: L.LatLng, startInForm = false) {
   const { layer } = feature;
@@ -206,7 +202,6 @@ function createView({ node, values }: Feature, onEdit: () => void) {
   }
   if (node && canEdit()) {
     const button = document.createElement("button");
-    button.type = "button";
     button.textContent = "Edit";
     button.addEventListener("click", (e) => {
       // The button is gone after this, so Leaflet can't tell that the click
@@ -272,8 +267,6 @@ function createForm(feature: Feature) {
   return form;
 }
 
-// --- Controls ---------------------------------------------------------------
-
 const SaveViewControl = L.Control.extend({
   onAdd() {
     const container = L.DomUtil.create("div", "leaflet-bar");
@@ -323,8 +316,6 @@ function updateControls() {
     saveViewControl.remove();
   }
 }
-
-// --- SilverBullet -----------------------------------------------------------
 
 sb.addEventListener("file-open", (event) => {
   const { data, meta } = (event as CustomEvent).detail as {

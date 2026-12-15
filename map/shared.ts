@@ -1,3 +1,4 @@
+import "./icons.css";
 import L, { DivIcon, Icon } from "leaflet";
 import markerContent from "leaflet/dist/images/marker-icon.png";
 import markerShadow from "leaflet/dist/images/marker-shadow.png";

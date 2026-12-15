@@ -1,7 +1,6 @@
 import { Marker as LeafletMarker, Popup } from "react-leaflet";
 import { MarkerData } from "./schemas.ts";
 import { createIcon } from "./shared.ts";
-import "./icons.css";
 import React from "react";
 
 export const Marker = (

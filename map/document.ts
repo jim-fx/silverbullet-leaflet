@@ -11,7 +11,7 @@ import { type MapData, MapDataSchema } from "./schemas.ts";
 
 const EMPTY_MAP = "lat: 20\nlng: 0\nzoom: 2\n";
 
-export type Point = [number, number];
+type Point = [number, number];
 type ListKey = "markers" | "polylines";
 
 /** 6 decimals is ~10cm, anything beyond that is just noise in the file */
@@ -59,12 +59,9 @@ export class MapDocument {
   }
 
   add(key: ListKey, value: Record<string, unknown>): YAMLMap {
-    let list = this.doc.get(key);
-    if (!isSeq(list)) {
-      list = new YAMLSeq();
-      this.doc.set(key, list);
-    }
-    const seq = list as YAMLSeq;
+    const existing = this.doc.get(key);
+    const seq = isSeq(existing) ? existing : new YAMLSeq();
+    if (seq !== existing) this.doc.set(key, seq);
     if (seq.items.length === 0) seq.flow = false;
     const node = this.doc.createNode(value) as YAMLMap;
     seq.items.push(node);
@@ -93,7 +90,7 @@ export class MapDocument {
 
   setPoints(node: YAMLMap, points: Point[]) {
     const existing = node.get("points");
-    const old = isSeq(existing) ? [...existing.items] : [];
+    const old = isSeq(existing) ? existing.items : [];
     const unused = new Map<string, unknown[]>();
     for (const item of old) {
       const key = pointKey(item);

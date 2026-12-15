@@ -1,4 +1,8 @@
-import { asset, editor as sbEditor, space } from "@silverbulletmd/silverbullet/syscalls";
+import {
+  asset,
+  editor as sbEditor,
+  space,
+} from "@silverbulletmd/silverbullet/syscalls";
 import { syscall } from "@silverbulletmd/silverbullet/syscall";
 import type {
   CodeWidgetContent,
@@ -73,7 +77,7 @@ export async function editor(): Promise<DocumentEditorContent> {
         <head><meta charset="utf-8"></head>
         <body>
           <div id="app">
-            <div id="map" style="height: 100%"></div>
+            <div id="map"></div>
             <div id="error" hidden>
               <h3>This map can't be displayed</h3>
               <p>The file is left untouched until this is fixed:</p>
