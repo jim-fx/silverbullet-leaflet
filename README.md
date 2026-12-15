@@ -3,6 +3,8 @@
 
 Embedded Leaflet map for SilverBullet. Inspired by [skeetcha/silverbullet-leaflet](https://github.com/skeetcha/silverbullet-leaflet).
 
+Requires SilverBullet 2.10.0 or newer.
+
 ## Usage
 
 Example snippet:
@@ -38,6 +40,19 @@ markers:
 ```
 ````
 
+### Dynamic data
+
+Use `leaflet.render` in a Lua expression to build a map from dynamic data. It takes the same options as the code block. For example, to show all pages that have `lat` and `lng` in their frontmatter:
+
+```
+${leaflet.render({
+  lat = 50.0,
+  lng = 20.0,
+  zoom = 4,
+  markers = query[[from index.tag "page" where lat select {lat=_.lat, lng=_.lng, title=_.name}]]
+})}
+```
+
 ## Build
 
 ```bash
@@ -53,10 +68,10 @@ Or to watch for changes and rebuild automatically
 pnpm watch
 ```
 
-Then, copy the resulting `.plug.js` file into your space. Or build and copy in one command:
+Then, copy the resulting `.plug.js` file into the `Library` folder of your space. Or build and copy in one command:
 
 ```shell
-pnpm build && cp leaflet.plug.js /my/space/
+pnpm build && cp leaflet.plug.js /my/space/Library/
 ```
 
 SilverBullet will automatically sync and load the new version of the plug, just watch the logs (browser and server) to see when this happens.
@@ -64,23 +79,10 @@ SilverBullet will automatically sync and load the new version of the plug, just 
 
 ## Installation
 
-### SilverBullet v2
-
 Run the `Library: Install` command and enter the URI of `PLUG.md` in this repo:
 
 ```
 ghr:jim-fx/silverbullet-leaflet/PLUG.md
 ```
 
-Alternatively, copy `leaflet.plug.js` anywhere into your space and run `Plugs: Reload`.
-
-### SilverBullet v1
-
-Add
-
-```
-- "github:jim-fx/silverbullet-leaflet/leaflet.plug.js"
-```
-
-to your `Space-Config` file and run the `Plugs: Update` command.
-
+Alternatively, copy `leaflet.plug.js` into the `Library` folder of your space and run `Plugs: Reload`.

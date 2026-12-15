@@ -10,6 +10,6 @@
     "watch": "plug-compile leaflet.plug.yaml -w"
   },
   "dependencies": {
-    "@silverbulletmd/silverbullet": ">=2.5.3"
+    "@silverbulletmd/silverbullet": ">=2.10.0"
   }
 }

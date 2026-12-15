@@ -9,7 +9,7 @@ importers:
   .:
     dependencies:
       '@silverbulletmd/silverbullet':
-        specifier: '>=2.5.3'
+        specifier: '>=2.10.0'
         version: 2.11.0(preact@10.29.8)(react@19.3.0)
 
   map:
