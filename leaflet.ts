@@ -4,6 +4,11 @@ import {
   space,
 } from "@silverbulletmd/silverbullet/syscalls";
 import { syscall } from "@silverbulletmd/silverbullet/syscall";
+import type { Path } from "@silverbulletmd/silverbullet/lib/ref";
+import {
+  BasenameIndex,
+  resolvePath,
+} from "@silverbulletmd/silverbullet/lib/resolve_path";
 import type {
   CodeWidgetContent,
   DocumentEditorContent,
@@ -28,6 +33,15 @@ export async function widget(bodyText: string): Promise<CodeWidgetContent> {
   return buildMap(await syscall("yaml.parse", bodyText));
 }
 
+async function buildLuaWidget(data: unknown) {
+  return {
+    _isWidget: true,
+    sandbox: true,
+    display: "block",
+    ...(await buildMap(data)),
+  };
+}
+
 export async function render(config: Record<string, unknown>) {
   const data = { ...config };
   // An empty Lua table (e.g. a query without results) arrives as {}, not []
@@ -37,12 +51,24 @@ export async function render(config: Record<string, unknown>) {
       data[key] = [];
     }
   }
-  return {
-    _isWidget: true,
-    sandbox: true,
-    display: "block",
-    ...(await buildMap(data)),
-  };
+  return buildLuaWidget(data);
+}
+
+/**
+ * Renders the body of a `![[Some map.leaflet]]` embed, see the syntax
+ * definition in PLUG.md. Paths resolve the same way as in wiki links.
+ */
+export async function embed(body: string, pageName: string) {
+  const index = new BasenameIndex();
+  index.rebuild((await space.listFiles()).map(({ name }) => name));
+  const { path, exists } = resolvePath(
+    body.split("|")[0].trim() as Path,
+    `${pageName}.md`,
+    index,
+  );
+  if (!exists) throw new Error(`${path} does not exist`);
+  const text = new TextDecoder().decode(await space.readFile(path));
+  return buildLuaWidget(await syscall("yaml.parse", text));
 }
 
 const EDITOR_FILE = "leaflet.editor.js";

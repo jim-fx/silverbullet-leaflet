@@ -9,6 +9,9 @@ functions:
   render:
     path: ./leaflet.ts:render
     syscall: leaflet.render
+  embed:
+    path: ./leaflet.ts:embed
+    syscall: leaflet.embed
   editor:
     path: ./leaflet.ts:editor
     editor: leaflet

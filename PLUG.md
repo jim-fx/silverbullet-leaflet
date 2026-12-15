@@ -24,4 +24,23 @@ markers:
 
 Open `.leaflet` files to view and edit a map in fullscreen, or create one with the `Leaflet: New Map` command.
 
+Embed a map file in a page with `![[My map.leaflet]]`:
+
+```space-lua
+syntax.define {
+  name = "LeafletEmbed",
+  startMarker = "!\\[\\[(?=[^\\]|]+\\.leaflet(\\|[^\\]]*)?\\]\\])",
+  endMarker = "\\]\\]",
+  mode = "inline",
+  renderWidget = function(body, pageName)
+    return leaflet.embed(body, pageName)
+  end,
+  -- Plain HTML can't run the map, so link to it instead
+  renderHtml = function(body)
+    local path = body:match("^[^|]*")
+    return dom.a { class = "wiki-link", href = "/" .. path, ["data-ref"] = path, path }
+  end
+}
+```
+
 See the [README](https://github.com/jim-fx/silverbullet-leaflet#readme) for all options.
